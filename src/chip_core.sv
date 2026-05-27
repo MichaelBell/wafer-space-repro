@@ -49,7 +49,7 @@ module chip_core #(
     logic _unused;
     assign _unused = &bidir_in;
 
-    logic [NUM_BIDIR_PADS-1:0] count;
+    logic [NUM_BIDIR_PADS-1:2] count;
 
     always_ff @(posedge clk) begin
         if (!rst_n) begin
@@ -60,6 +60,15 @@ module chip_core #(
             end
         end
     end
+
+    uart_tx i_uart (
+        .clk(clk),
+        .resetn(rst_n),
+        .uart_txd(bidir_out[0]),
+        .uart_tx_busy(bidir_out[1]),
+        .uart_tx_en(bidir_in[2]),
+        .uart_tx_data(bidir_in[10:3])
+    );
 
     logic [7:0] sram_0_out;
 
@@ -95,7 +104,7 @@ module chip_core #(
         .Q    (sram_1_out)
     );
 
-    assign bidir_out = count ^ {24'd0, sram_0_out, sram_1_out};
+    assign bidir_out[NUM_BIDIR_PADS-1:2] = count ^ {24'd0, sram_0_out, sram_1_out};
 
 endmodule
 
